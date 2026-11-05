@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <!-- heroens baggrund: linear(155deg) med tre radiale lag ovenpaa -->
+    <linearGradient id="base" x1="0.289" y1="0.047" x2="0.711" y2="0.953">
+      <stop offset="0"    stop-color="#201A52"/>
+      <stop offset="0.55" stop-color="#1B1642"/>
+      <stop offset="1"    stop-color="#151033"/>
+    </linearGradient>
+
+    <!-- radial-gradient(95% 85% at 55% 125%, rgba(90,107,240,.32), transparent 60%) -->
+    <radialGradient id="blaa" gradientUnits="userSpaceOnUse" cx="281.6" cy="640" r="486.4"
+        gradientTransform="translate(281.6 640) scale(1 0.8947) translate(-281.6 -640)">
+      <stop offset="0"   stop-color="#5A6BF0" stop-opacity="0.32"/>
+      <stop offset="0.6" stop-color="#5A6BF0" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- radial-gradient(64% 58% at 100% 10%, rgba(255,138,60,.22), transparent 62%) -->
+    <radialGradient id="orange" gradientUnits="userSpaceOnUse" cx="512" cy="51.2" r="327.7"
+        gradientTransform="translate(512 51.2) scale(1 0.9063) translate(-512 -51.2)">
+      <stop offset="0"    stop-color="#FF8A3C" stop-opacity="0.22"/>
+      <stop offset="0.62" stop-color="#FF8A3C" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- radial-gradient(120% 95% at 12% -12%, rgba(104,88,255,.50), transparent 55%) -->
+    <radialGradient id="lilla" gradientUnits="userSpaceOnUse" cx="61.4" cy="-61.4" r="614.4"
+        gradientTransform="translate(61.4 -61.4) scale(1 0.7917) translate(-61.4 61.4)">
+      <stop offset="0"    stop-color="#6858FF" stop-opacity="0.50"/>
+      <stop offset="0.55" stop-color="#6858FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="discGlow" x="-60%" y="-160%" width="220%" height="420%">
+      <feDropShadow dx="0" dy="0" stdDeviation="30" flood-color="#FF8A3C" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- fuld flade, ingen gennemsigtighed: iOS maskerer selv hjoernerne -->
+  <rect width="512" height="512" fill="url(#base)"/>
+  <rect width="512" height="512" fill="url(#blaa)"/>
+  <rect width="512" height="512" fill="url(#orange)"/>
+  <rect width="512" height="512" fill="url(#lilla)"/>
+
+  <!-- kastebanen, samme stiplede streg som i heroen -->
+  <path d="M -24 512 C 84 484, 172 428, 246 350 C 320 272, 392 176, 512 56"
+        fill="none" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="14"
+        stroke-linecap="round" stroke-dasharray="0.1 48"/>
+
+  <!-- discen: heroens ellipser skaleret 150/21 og med samme haeldning -->
+  <g transform="translate(262 232) rotate(-15)">
+    <ellipse rx="150" ry="50" fill="#FF8A3C" filter="url(#discGlow)"/>
+    <ellipse rx="150" ry="50" fill="#FF8A3C"/>
+    <ellipse cy="-10" rx="96" ry="25.7" fill="#FFB067" fill-opacity="0.85"/>
+    <ellipse rx="60.7" ry="15" fill="none" stroke="#1B1642" stroke-opacity="0.40" stroke-width="8.5"/>
+  </g>
+</svg>

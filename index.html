@@ -7,6 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#0A0A19" media="(prefers-color-scheme:dark)">
+<!-- Hjemmeskaerm: iOS laeser apple-touch-icon og maskerer selv hjoernerne,
+     saa billedet er uden gennemsigtighed og uden afrundning. -->
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Spilbarhed">
+<meta name="application-name" content="Spilbarhed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <script>
 /* Saettes foer foerste maling, saa et gemt moerkt valg ikke blinker hvidt. */
 try{var t=localStorage.getItem("dgTheme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}
