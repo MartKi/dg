@@ -466,12 +466,12 @@ try{var t=localStorage.getItem("dgTheme");if(t==="light"||t==="dark")document.do
   <div class="card hidden" id="methodCard">
     <details>
       <summary>Sådan regner modellen</summary>
-      <p>Hver af de seks faktorer får sin egen procent, hvor 100 % betyder, at faktoren ikke koster noget. Totalscoren er de seks procenter ganget med hinanden, ikke lagt sammen. Derfor kan to middelgode faktorer godt give en spilbar dag, mens én rigtig dårlig faktor trækker hele scoren med sig. Ingen enkelt faktor kan komme under 8 %, så scoren kun rammer bunden, når flere ting fejler samtidig. Tallene er skøn, ikke fysik:</p>
+      <p>Hver af de seks faktorer får sin egen procent, hvor 100 % betyder, at faktoren ikke koster noget. Totalscoren tager udgangspunkt i den dårligste faktor, og de øvrige trækker kun halvt med (kvadratroden af deres samlede produkt). Hver faktor er nemlig sat efter, hvad den alene gør ved en runde, så ganget fuldt sammen ville fire små ulemper tælle som én stor. Scoren kommer derfor aldrig over det svageste led, men flere svage faktorer trækker stadig ned, og er der kun én dårlig faktor, er scoren netop dens procent. Ingen enkelt faktor kan komme under 8 %; den egentlige bund er vetogrænserne nedenfor. Tallene er skøn, ikke fysik:</p>
       <ul>
         <li><strong>Regn</strong>: nedbørssandsynlighed gange intensitet. Vådt greb koster mere end vådt tøj. Mangler sandsynlighedstallet, bæres fradraget af den forudsagte mængde alene.</li>
         <li><strong>Vind</strong>: effektiv vind = 0,55 × middelvind + 0,45 × vindstød, fordi det er stødene, der ødelægger et kast. Under 2 m/s koster ingenting, 8 m/s giver 65 %, og 12 m/s giver 27 %. Skovbane vægter vind × 0,55, åben bane × 1,15.</li>
         <li><strong>Underlag</strong>: mudderindeks bygget på vægtet nedbør de sidste 7 døgn minus fordampning (ET0), justeret for årstid og blandet med jordfugtighed, hvor modellen leverer den. Maksimalt fradrag er 32 point, fordi mudder gør en runde træls, ikke umulig. Frossen bund vurderes på den enkelte time, ikke på døgnet: en nat med frost efterfulgt af tøvejr giver blød bund om eftermiddagen, ikke hård.</li>
-        <li><strong>Temperatur</strong>: komfortbåndet er 10–23 °C og er sat efter en spiller i bevægelse med taske, ikke en der står stille. Under 10 °C stiger fradraget tiltagende stejlt og giver 40 % ved frysepunktet, og derunder falder det 2,2 point per grad. Over 23 °C stiger fradraget tilsvarende tiltagende: 27 °C koster 10 point, 30 °C koster 23, og 35 °C koster 52. Varme straffes, fordi sved i håndfladen giver tidlige udslip på samme måde som vådt greb, og fordi en runde er 8–12 km gang, hvor kraften falder i takt med væsketabet. Bemærk at både vindafkøling, luftfugtighed og sol allerede ligger i føles-som-tallet, mens vinden desuden trækker ned som selvstændig faktor.</li>
+        <li><strong>Temperatur</strong>: komfortbåndet er 10–23 °C og er sat efter en spiller i bevægelse med taske, ikke en der står stille. Under 10 °C stiger fradraget tiltagende stejlt og giver 40 % ved frysepunktet, og derunder falder det 2,2 point per grad. Over 23 °C stiger fradraget tilsvarende tiltagende: 27 °C koster 10 point, 30 °C koster 23, og 35 °C koster 52. Varme straffes, fordi sved i håndfladen giver tidlige udslip på samme måde som vådt greb, og fordi en runde er 8–12 km gang, hvor kraften falder i takt med væsketabet. Kulden regnes på luftens temperatur, ikke føles-som: føles-som er i kulde mest vindafkøling, og vinden trækker allerede ned som selvstændig faktor, så den ville tælle to gange. En discgolfer er desuden klædt på til at være ude. Varmen regnes derimod på føles-som, for der er det luftfugtighed og sol, der giver sved i grebet, og det tæller ingen andre steder.</li>
         <li><strong>UV</strong>: påvirker ikke spillet, kun huden, så fradraget er lille med vilje: 2 point ved moderat (indeks 3–5), 3 ved høj, 6 ved meget høj og 10 ved ekstrem. Til gengæld skifter rådet i tasken allerede ved indeks 3, som er WHO's grænse for, hvornår beskyttelse er påkrævet — ikke ved 6. I Danmark ligger UV det meste af sommerhalvåret netop i 3–5, så det er den grænse, der er relevant i praksis.</li>
         <li><strong>Sigtbarhed</strong>: baseret på Open-Meteos sigtbarhedstal (meter). Skalaen er målt mod banen, ikke mod luftfart: det længste hul er sjældent over 200 m, så sigt over 2 km koster ingenting. Under 800 m stiger fradraget hurtigt, fordi discen da forsvinder i luften. Det er uafhængigt af soltid, så en tåget middag straffes samme vej som en klar aften.</li>
       </ul>
@@ -527,8 +527,8 @@ function impRain(prob,mm){
 }
 /* Komfortbaandet er sat efter en aktiv spiller med taske, ikke en der staar stille.
    Varmesiden er tiltagende stejl ligesom kuldesiden: sved koster greb, og en runde
-   paa 8-12 km i varme koster kraft paa de sidste huller. Tallet er foeles-som, som
-   allerede indeholder luftfugtighed og sol, saa fugt skal ikke laegges oveni her. */
+   paa 8-12 km i varme koster kraft paa de sidste huller. Hvilket tal der foeres
+   ind, afgoer tempBasis() nedenfor. */
 function impTemp(f){
   if(f==null||isNaN(f)) return 0;
   if(f>=10 && f<=23) return 0;
@@ -538,6 +538,20 @@ function impTemp(f){
 }
 /* WHO's graense for, hvornaar beskyttelse er paakraevet, gaar ved indeks 3, ikke 6.
    Fradraget er stadig lille med vilje, for UV koster hud, ikke kast. */
+/* Kulden maales paa luften, varmen paa foeles-som. Foeles-som i kulde er mest
+   vindafkoeling, og vinden traekker allerede ned som selvstaendig faktor; med
+   foeles-som talte den to gange. En discgolfer er desuden klaedt paa til at
+   vaere ude. I varme er foeles-som derimod luftfugtighed og sol — det der
+   giver sved i grebet — og det taeller ingen andre steder. Under 23 graders
+   foeles-som bruges luften, loftet ved 23 sikrer at toer blaest over 23 grader
+   ikke pludselig koster varmefradrag, og skiftet sker hvor fradraget er nul,
+   saa der er intet spring.                                                  */
+function tempBasis(air,feel){
+  const okA = air!=null && !isNaN(air), okF = feel!=null && !isNaN(feel);
+  if(!okA) return okF ? feel : null;
+  if(okF && feel>23) return feel;
+  return Math.min(air,23);
+}
 function impUv(uv){
   if(uv==null) return 0;
   if(uv<3) return 0;    /* lav */
@@ -1050,14 +1064,22 @@ function scoreVals(wx,hv,timeStr,mud){
     regn: impRain(hv.precipitation_probability, hv.precipitation),
     vind: impWind(eff, T.wind),
     underlag: frozen? 6 : impMud(mud.idx, T.mud),
-    temperatur: impTemp(hv.apparent_temperature),
+    temperatur: impTemp(tempBasis(hv.temperature_2m, hv.apparent_temperature)),
     uv: impUv(hv.uv_index),
     sigt: impVis(hv.visibility),
     lys: lp
   };
   /* ingen enkelt faktor må alene nulstille scoren; det er vetoet nedenfor forbeholdt */
   Object.keys(parts).forEach(k=>{ parts[k]=clamp(parts[k],0,92); });
-  let f=1; Object.values(parts).forEach(v=>{ f*= (1-v/100); });
+  /* Svageste led. Hver faktor er sat efter, hvad den ALENE goer ved en runde,
+     saa et rent produkt talte fire smaa ulemper som en stor: 59, 96, 80 og
+     40 % gav 18 %, og en regnvejrsdag uden en eneste faktor under 70 gav 31.
+     Nu baerer den daarligste faktor scoren, og resten traekker halvt med
+     (kvadratroden af deres produkt). Scoren kommer aldrig over det svageste
+     led, flere svage faktorer trykker den stadig ned, og en dag med kun en
+     daarlig faktor faar praecis den faktors procent.                       */
+  const fs=Object.values(parts).map(v=>1-v/100).sort((a,b)=>a-b);
+  const f=fs[0]*Math.sqrt(fs.slice(1).reduce((a,b)=>a*b,1));
   let score=clamp(Math.round(f*100),0,100);
   const critical = eff>=14 || (hv.precipitation||0)>=6 || (hv.apparent_temperature||0)<=-12
     || (hv.apparent_temperature||0)>=38
