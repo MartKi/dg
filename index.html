@@ -566,15 +566,19 @@ function onColor(hex){
   return (0.2126*ch(0)+0.7152*ch(2)+0.0722*ch(4))>0.179 ? "#111111" : "#FFFFFF";
 }
 
-/* Bandskalaen maaler hvor god runden er, ikke hvor meget en enkelt faktor
-   staar i vejen. Den gaar groen allerede fra 60, mens en faktor fremhaeves
-   under 80 — saa bandfarven ville give dagens stoerste begraensning en groen
-   kant ved 66 %. Striben faar derfor sin egen skala, der altid laeses som en
-   advarsel: gul naar det er til at leve med, roed naar det er slemt.      */
-function warnCol(pct){
-  if(pct>=60) return PAL.band3t;
-  if(pct>=35) return PAL.band4t;
-  return PAL.band5t;
+/* Bandskalaen maaler hvor god en RUNDE er — den hedder "God runde" fra 60 —
+   og den bruges derfor til maaleren, timestriben og ugematricen. En faktor
+   er noget andet: tallet siger hvor meget af faktoren der er tilbage, og vi
+   fremhaever den under 80. Med bandskalaen faldt de to graenser ikke sammen,
+   saa dagens stoerste begraensning kunne staa med groen procent og groen
+   bjaelke inde i et gult panel. Her ligger graensen det samme sted begge
+   steder: groen betyder praecis "ikke fremhaevet", og alt det fremhaevede
+   er gult, orange eller roedt efter hvor meget det koster.                */
+function factorCol(pct){
+  if(pct>=80) return {c:PAL.band1, tc:PAL.band1t};
+  if(pct>=60) return {c:PAL.band3, tc:PAL.band3t};
+  if(pct>=35) return {c:PAL.band4, tc:PAL.band4t};
+  return {c:PAL.band5, tc:PAL.band5t};
 }
 function band(score){
   if(score>=80) return {c:PAL.band1, tc:PAL.band1t, t:"Perfekte forhold",
@@ -1222,9 +1226,9 @@ function render(){
        ? " De "+cur.spread.n+" modelkørsler spænder fra "+cur.spread.lo+" til "+cur.spread.hi+" %." : "");
 
   el("factors").innerHTML = FP.map(x=>{
-    const f=x.f, pct=x.pct, bd=band(pct), col=bd.c, tcol=bd.tc;
+    const f=x.f, pct=x.pct, bd=factorCol(pct), col=bd.c, tcol=bd.tc;
     const isLim = pct<80, isW = f[1]===worstKey;
-    return '<div class="factor'+(isW?" worst":(isLim?" limit":""))+'"'+(isLim?' style="--wc:'+warnCol(pct)+'"':'')+'>'
+    return '<div class="factor'+(isW?" worst":(isLim?" limit":""))+'"'+(isLim?' style="--wc:'+tcol+'"':'')+'>'
       + '<div class="flabel"><span class="ficon" style="color:'+(isLim?tcol:"var(--ink-soft)")+'">'+FICON[f[1]]+'</span>'+f[0]+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></div>'
       + '<div class="fval" style="color:'+tcol+'">'+pct+' %</div>'
