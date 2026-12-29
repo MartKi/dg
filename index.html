@@ -98,6 +98,19 @@ try{var t=localStorage.getItem("dgTheme");if(t==="light"||t==="dark")document.do
   body{color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
        font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
   .wrap{max-width:720px;margin:0 auto;padding:20px 16px 72px}
+
+  /* To spalter fra 1000 px. Paa en bred skaerm stod to tredjedele af vinduet
+     tomt, mens siden var tre skaermfulde lang: 720 px indhold i et 1920 px
+     vindue. Venstre spalte baerer maaler og faktorer, hoejre timer, uge og
+     taske — de to falder naesten lige lange af sig selv. Under 1000 px er
+     .spalter og .spalte almindelige blokke, saa baade raekkefoelgen og
+     afstandene er praecis som foer paa telefon.                            */
+  @media (min-width:1000px){
+    .wrap{max-width:1200px}
+    .spalter{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+    .spalte{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:14px}
+    .spalte > .card{margin-bottom:0}
+  }
   h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
   h1{font-size:28px;line-height:1.15}
   h2{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink-soft);margin-bottom:14px;text-transform:none}
@@ -352,6 +365,8 @@ try{var t=localStorage.getItem("dgTheme");if(t==="light"||t==="dark")document.do
     <div class="status" id="status" style="margin-top:10px"></div>
   </div>
 
+  <div class="spalter">
+  <div class="spalte">
   <div class="card hidden" id="mainCard">
     <div class="gauge">
       <svg viewBox="0 0 224 196" role="img" aria-labelledby="gaugeDesc">
@@ -400,6 +415,8 @@ try{var t=localStorage.getItem("dgTheme");if(t==="light"||t==="dark")document.do
     <div id="factors"></div>
   </div>
 
+  </div>
+  <div class="spalte">
   <div class="card hidden" id="hourCard">
     <div class="cardhead">
       <h2 id="stripTitle" style="margin-bottom:0">De næste 12 timer</h2>
@@ -421,6 +438,8 @@ try{var t=localStorage.getItem("dgTheme");if(t==="light"||t==="dark")document.do
     <h2>Sådan pakker du tasken</h2>
     <ul class="tips" id="tips"></ul>
   </div>
+
+  </div></div>
 
   <div class="card hidden" id="methodCard">
     <details>
