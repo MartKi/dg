@@ -246,7 +246,15 @@ try{var t=localStorage.getItem("dgTheme");if(t==="light"||t==="dark")document.do
   .flabel{display:flex;align-items:center;gap:7px}
   .ficon{display:inline-flex;flex:0 0 17px}
   .ficon svg{width:17px;height:17px}
-  .factor.worst{background:var(--warn-bg);border-radius:16px;padding:14px;margin:4px -14px;box-shadow:inset 3px 0 0 #D79A00}
+  /* To niveauer, ikke et. Foer fik hver faktor under 80 % det fulde panel,
+     saa tre ens markerede raekker kunne staa med kun en badge imellem sig.
+     Nu beholder den stoerste begraensning panelet og badgen, mens de oevrige
+     kun faar en tynd stribe: de koster ogsaa, men er ikke dagens hovedsag.
+     Striben og kanten tager faktorens egen bandfarve gennem --wc, saa en
+     haard begraensning er roed og en mild er gul — foer var kanten altid
+     den samme gule, uanset hvor slemt det stod til.                       */
+  .factor.limit{box-shadow:inset 2px 0 0 var(--wc);padding-left:14px;margin-left:-14px}
+  .factor.worst{background:var(--warn-bg);border-radius:16px;padding:14px;margin:4px -14px;box-shadow:inset 3px 0 0 var(--wc)}
   .factor.worst + .factor{border-top:0}
   .factor + .factor.worst{border-top:0}
   .wbadge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;
@@ -558,6 +566,16 @@ function onColor(hex){
   return (0.2126*ch(0)+0.7152*ch(2)+0.0722*ch(4))>0.179 ? "#111111" : "#FFFFFF";
 }
 
+/* Bandskalaen maaler hvor god runden er, ikke hvor meget en enkelt faktor
+   staar i vejen. Den gaar groen allerede fra 60, mens en faktor fremhaeves
+   under 80 — saa bandfarven ville give dagens stoerste begraensning en groen
+   kant ved 66 %. Striben faar derfor sin egen skala, der altid laeses som en
+   advarsel: gul naar det er til at leve med, roed naar det er slemt.      */
+function warnCol(pct){
+  if(pct>=60) return PAL.band3t;
+  if(pct>=35) return PAL.band4t;
+  return PAL.band5t;
+}
 function band(score){
   if(score>=80) return {c:PAL.band1, tc:PAL.band1t, t:"Perfekte forhold",
     a:"Tag afsted. Der er ikke noget, du behøver tage særlige hensyn til."};
@@ -1206,7 +1224,7 @@ function render(){
   el("factors").innerHTML = FP.map(x=>{
     const f=x.f, pct=x.pct, bd=band(pct), col=bd.c, tcol=bd.tc;
     const isLim = pct<80, isW = f[1]===worstKey;
-    return '<div class="factor'+(isLim?" worst":"")+'">'
+    return '<div class="factor'+(isW?" worst":(isLim?" limit":""))+'"'+(isLim?' style="--wc:'+warnCol(pct)+'"':'')+'>'
       + '<div class="flabel"><span class="ficon" style="color:'+(isLim?tcol:"var(--ink-soft)")+'">'+FICON[f[1]]+'</span>'+f[0]+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></div>'
       + '<div class="fval" style="color:'+tcol+'">'+pct+' %</div>'
